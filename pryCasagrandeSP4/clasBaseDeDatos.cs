@@ -8,6 +8,7 @@ using System.Windows.Forms;
 using System.Data.OleDb;
 using System.Reflection.Emit;
 using System.Windows.Forms.DataVisualization.Charting;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 
 
@@ -48,13 +49,15 @@ namespace pryCasagrandeSP4
             // chartDatos.Series[0].Points[i].AxisLabel = dr["ValorX"].ToString();
             //i++; // incrementa el indice para referenciar al punto agregado
             //}
-            chartDatos.Series.Clear(); // se limpia la colección de Series
-            chartDatos.Series.Add(""); // se agrega una nueva serie
-            int[] valores = new int[] { 1, 4, 3, 8, 2 };
-            for (int i = 0; i < valores.Length; i++)
-            {
-                chartDatos.Series[0].Points.Add(valores[i]);
-            }
+           
+             
+        //    chartDatos.Series.Clear(); // se limpia la colección de Series
+        //    chartDatos.DataBindTable(tabla.DefaultView, "Cultivo"); // se agrega una nueva serie
+        //    int[] valores = new int[] { 1, 4, 3, 8, 2 };
+        //    for (int i = 0; i < valores.Length; i++)
+        //    {
+        //        chartDatos.Series[0].Points.Add(valores[i]);
+        //    }
         }
     }
 }
