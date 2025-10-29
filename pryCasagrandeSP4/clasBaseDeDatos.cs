@@ -9,6 +9,8 @@ using System.Data.OleDb;
 using System.Reflection.Emit;
 using System.Windows.Forms.DataVisualization.Charting;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement;
+using System.Data;
+using System.Drawing;
 
 
 
@@ -16,48 +18,96 @@ namespace pryCasagrandeSP4
 {
     internal class clasBaseDeDatos
     {
-        OleDbConnection miConexion;
-        OleDbCommand miComando;
+        //Variables de conexión
+        OleDbConnection miConexion;   // Maneja la conexión con la base de datos Access
 
+        // MÉTODO CONECTAR A LA BASE DE DATOS
         public void ConectarBase(ToolStripStatusLabel lblMensaje)
         {
             try
             {
+                // Crea una conexión a la base de datos Access (.accdb)
                 miConexion = new OleDbConnection("Provider=Microsoft.ACE.OLEDB.12.0;Data Source=..\\..\\BaseDeDatos\\control_transporte.accdb");
-                miConexion.Open();
-                lblMensaje.Text = "Conexion Acces";
-                miConexion.Close();
-
+                miConexion.Open();  // Abre la conexión
+                lblMensaje.Text = "Conexión establecida con Access"; // Mensaje de éxito
             }
-            catch (Exception error) 
+            catch (Exception error)
             {
-                lblMensaje.Text = error.Message;
+                // Si hay un error, se muestra en la barra de estado
+                lblMensaje.Text = "Error de conexión: " + error.Message;
             }
-        }   
-        public void HacerGrafico(Chart chartDatos)
+        }
+
+        // MÉTODO CARGAR DATOS EN EL GRÁFICO
+        public void CargarChart(Chart chartDatos, string titulo, string ejeY, string consulta, SeriesChartType tipo)
         {
-            // suponemos que 'tabla' es un objeto de tipo DataTable
-            // con los campos 'ValorY' y 'ValorX'
-            //chartDatos.Series.Clear(); // se limpia la colección de Series
-            //chartDatos.Series.Add("Datos de la Tabla"); // se agrega una nueva serie
-            //int i = 0;
-            //foreach (DataRow dr in .Rows)
-            //{
-            // se agrega un nuevo punto de datos a la serie
-            //   chartDatos.Series[0].Points.Add((double)dr["ValorY"]); // valor para el eje Y
-            // al mismo punto se asigna el valor para el eje X (etiqueta)
-            // chartDatos.Series[0].Points[i].AxisLabel = dr["ValorX"].ToString();
-            //i++; // incrementa el indice para referenciar al punto agregado
-            //}
-           
-             
-        //    chartDatos.Series.Clear(); // se limpia la colección de Series
-        //    chartDatos.DataBindTable(tabla.DefaultView, "Cultivo"); // se agrega una nueva serie
-        //    int[] valores = new int[] { 1, 4, 3, 8, 2 };
-        //    for (int i = 0; i < valores.Length; i++)
-        //    {
-        //        chartDatos.Series[0].Points.Add(valores[i]);
-        //    }
+            try
+            {
+                //Limpia el gráfico anterior
+                chartDatos.Series.Clear();
+                chartDatos.Titles.Clear();
+
+                //Configura los ejes y estilo del gráfico
+                chartDatos.ChartAreas[0].AxisX.Title = "Camiones";// Título eje X
+                chartDatos.ChartAreas[0].AxisY.Title = ejeY;// Título eje Y
+                chartDatos.ChartAreas[0].AxisX.MajorGrid.Enabled = false;// Oculta líneas verticales
+                chartDatos.ChartAreas[0].AxisX.Interval = 1;// Muestra cada camión
+                chartDatos.ChartAreas[0].AxisX.LabelStyle.Angle = -45;// Rota etiquetas del eje X para que se vea mejor
+
+                //Crea la serie (conjunto de barras o puntos)
+                Series serie = chartDatos.Series.Add("Camiones");
+                serie.ChartType = tipo;// Tipo de gráfico (columna, línea, barra)
+                serie.IsValueShownAsLabel = true;// Muestra valores numéricos sobre cada barra
+                chartDatos.Titles.Add(titulo);// Agrega título principal al gráfico
+
+                //Se conecta a la base de datos Access
+                using (OleDbConnection conexion = new OleDbConnection("Provider=Microsoft.ACE.OLEDB.12.0;Data Source=..\\..\\BaseDeDatos\\control_transporte.accdb"))
+                {
+                    conexion.Open(); // Abre la conexión
+
+                    // Ejecuta la consulta SQL recibida por parámetro
+                    OleDbCommand comando = new OleDbCommand(consulta, conexion);
+                    OleDbDataReader lector = comando.ExecuteReader();
+
+                    //Recorre todos los registros y los agrega al gráfico
+                    while (lector.Read())
+                    {
+                        string camion = lector["Camión"].ToString();// Nombre del camión
+                        double valor = Convert.ToDouble(lector[1]);// usa la segunda columna del SELECT
+                        int index = serie.Points.AddY(valor);// Agrega el valor al gráfico
+                        serie.Points[index].AxisLabel = camion;// Etiqueta debajo del punto/barra
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                // Si algo falla (por ejemplo, nombre de columna incorrecto), muestra un mensaje
+                MessageBox.Show("Error al generar el gráfico: " + ex.Message);
+            }
+        }
+        // Mostrar kilómetros por camión
+        public void MostrarKilometros(Chart chartDatos, SeriesChartType tipo)
+        {
+            string consulta = "SELECT Camión, Kilómetros FROM transporte";
+            CargarChart(chartDatos, "Kilómetros recorridos por camión", "Kilómetros", consulta, tipo);
+        }
+        // Mostrar kilogramos por camión
+        public void MostrarKilogramos(Chart chartDatos, SeriesChartType tipo)
+        {
+            string consulta = "SELECT Camión, kg FROM transporte";
+            CargarChart(chartDatos, "Kilogramos transportados por camión", "Kilogramos", consulta, tipo);
+        }
+        // Mostrar gasto en combustible por camión
+        public void MostrarGastoCombustible(Chart chartDatos, SeriesChartType tipo)
+        {
+            string consulta = "SELECT [Camión], ([Kilómetros] / [kmporLitro] * [Precio]) AS Gasto FROM transporte";
+            CargarChart(chartDatos, "Gasto en combustible por camión", "Pesos ($)", consulta, tipo);
+        }
+        // Mostrar gasto total con viáticos por camión
+        public void MostrarTotalConViaticos(Chart chartDatos, SeriesChartType tipo)
+        {
+            string consulta = "SELECT [Camión], (([Kilómetros] / [kmporLitro] * [Precio]) + [Viáticos]) AS Total FROM transporte";
+            CargarChart(chartDatos, "Gasto total (Combustible + Viáticos)", "Pesos ($)", consulta, tipo);
         }
     }
 }
