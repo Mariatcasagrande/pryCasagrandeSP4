@@ -23,13 +23,26 @@ namespace pryCasagrandeSP4
 
         private SeriesChartType ObtenerTipoGrafico()
         {
-            switch (cboTipoDeGrafico.SelectedItem.ToString())
+            // Primero, validamos que haya una selección
+            if (cboTipoDeGrafico.SelectedItem == null)
             {
-                case "Gráfico de columna": return SeriesChartType.Column;
-                case "Gráfico de línea": return SeriesChartType.Line;
-                case "Gráfico de barra": return SeriesChartType.Bar;
-                case "Gráfico circular": return SeriesChartType.Pie;
-                default: return SeriesChartType.Column;
+                MessageBox.Show("Por favor, seleccioná un tipo de gráfico antes de continuar.",
+                                "Tipo de gráfico no seleccionado",
+                                MessageBoxButtons.OK,
+                                MessageBoxIcon.Warning);
+                // No salimos del programa, solo devolvemos un tipo por defecto
+                return SeriesChartType.Column;
+            }
+            else
+            {
+                switch (cboTipoDeGrafico.SelectedItem.ToString())
+                {
+                    case "Gráfico de columna": return SeriesChartType.Column;
+                    case "Gráfico de línea": return SeriesChartType.Line;
+                    case "Gráfico de barra": return SeriesChartType.Bar;
+                    case "Gráfico circular": return SeriesChartType.Pie;
+                    default: return SeriesChartType.Column;
+                }
             }
         }
 

@@ -47,6 +47,10 @@ namespace pryCasagrandeSP4
                 chartDatos.Series.Clear();
                 chartDatos.Titles.Clear();
 
+                // 🟢 Reinicia el máximo para que se ajuste automáticamente
+                chartDatos.ChartAreas[0].AxisY.Maximum = double.NaN; // Deja que el gráfico decida el máximo
+                chartDatos.ChartAreas[0].RecalculateAxesScale();      // Recalcula el rango del eje Y
+
                 //Configura los ejes y estilo del gráfico
                 chartDatos.ChartAreas[0].AxisX.Title = "Camiones";// Título eje X
                 chartDatos.ChartAreas[0].AxisY.Title = ejeY;// Título eje Y
@@ -100,13 +104,13 @@ namespace pryCasagrandeSP4
         // Mostrar gasto en combustible por camión
         public void MostrarGastoCombustible(Chart chartDatos, SeriesChartType tipo)
         {
-            string consulta = "SELECT [Camión], ([Kilómetros] / [kmporLitro] * [Precio]) AS Gasto FROM transporte";
+            string consulta = "SELECT Camión, (Litros * Precio) FROM transporte";
             CargarChart(chartDatos, "Gasto en combustible por camión", "Pesos ($)", consulta, tipo);
         }
         // Mostrar gasto total con viáticos por camión
         public void MostrarTotalConViaticos(Chart chartDatos, SeriesChartType tipo)
         {
-            string consulta = "SELECT [Camión], (([Kilómetros] / [kmporLitro] * [Precio]) + [Viáticos]) AS Total FROM transporte";
+            string consulta = "SELECT Camión, ((Litros * Precio) + Viáticos) FROM transporte";
             CargarChart(chartDatos, "Gasto total (Combustible + Viáticos)", "Pesos ($)", consulta, tipo);
         }
     }
